@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b14">
+<title>Shield | AgentSec — AI Environment Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050b14;
+  --bg-elevated: #0a1322;
+  --card: rgba(13, 24, 42, 0.72);
+  --card-hover: rgba(18, 33, 56, 0.88);
+  --border: rgba(82, 130, 179, 0.22);
+  --border-glow: rgba(94, 242, 198, 0.45);
+  --ink: #f1f6fc;
+  --muted: #94a8c2;
+  --mint: #5ef2c6;
+  --mint-dim: rgba(94, 242, 198, 0.12);
+  --blue: #58a6ff;
+  --blue-dim: rgba(88, 166, 255, 0.12);
+  --amber: #f7c96b;
+  --amber-dim: rgba(247, 201, 107, 0.12);
+  --rose: #ff7b93;
+  --rose-dim: rgba(255, 123, 147, 0.12);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.65);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(30, 110, 120, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 90% 25%, rgba(36, 84, 155, 0.2) 0%, transparent 42%),
+    radial-gradient(circle at 10% 75%, rgba(94, 242, 198, 0.08) 0%, transparent 35%);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+
+.mono { font-family: 'IBM Plex Mono', monospace; display: inline-block; }
+
+/* Grid Background Pattern */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.07;
+  background-image:
+    linear-gradient(to right, #7aa8d6 1px, transparent 1px),
+    linear-gradient(to bottom, #7aa8d6 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  width: min(1160px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+/* Top Sticky Navigation */
+.topbar {
+  position: sticky;
+  top: 14px;
+  z-index: 50;
+  margin-top: 14px;
+  padding: 12px 22px;
+  border-radius: 18px;
+  background: rgba(8, 17, 30, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--mint), #2b9eb3);
+  color: #041821;
+  font-size: 20px;
+  font-weight: 900;
+  box-shadow: 0 0 24px rgba(94, 242, 198, 0.35);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover { color: var(--mint); }
+
+.badge-pill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--mint-dim);
+  color: var(--mint);
+  border: 1px solid rgba(94, 242, 198, 0.3);
+  white-space: nowrap;
+}
+
+/* Hero Section */
+.hero {
+  padding: 64px 0 72px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(94, 242, 198, 0.08);
+  border: 1px solid rgba(94, 242, 198, 0.25);
+  color: var(--mint);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 0 rgba(94, 242, 198, 0.7);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(94, 242, 198, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(94, 242, 198, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(94, 242, 198, 0); }
+}
+
+h1 {
+  font-size: clamp(2.3rem, 4.8vw, 3.85rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 20px 0 18px;
+  letter-spacing: -0.02em;
+}
+
+.gradient-text {
+  background: linear-gradient(95deg, #ffffff 10%, var(--mint) 55%, var(--blue) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  font-size: 1.08rem;
+  color: #bfd0e4;
+  max-width: 620px;
+  margin: 0;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.96rem;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+  background: var(--card-hover);
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--mint), #3cd6b0);
+  color: #041922;
+  border-color: transparent;
+  box-shadow: 0 10px 28px rgba(94, 242, 198, 0.28);
+}
+
+.btn.primary:hover {
+  box-shadow: 0 14px 34px rgba(94, 242, 198, 0.42);
+}
+
+/* Radar / Shield Visual */
+.radar-box {
+  position: relative;
+  min-height: 380px;
+  display: grid;
+  place-items: center;
+}
+
+.orbit-ring {
+  width: min(350px, 80vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(94, 242, 198, 0.28);
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(94, 242, 198, 0.06) 0%, transparent 70%);
+  box-shadow: 0 0 80px rgba(94, 242, 198, 0.12), inset 0 0 50px rgba(88, 166, 255, 0.08);
+}
+
+.orbit-ring::before {
+  content: "";
+  position: absolute;
+  inset: 34px;
+  border-radius: 50%;
+  border: 1px dashed rgba(88, 166, 255, 0.35);
+  animation: spin 28s linear infinite;
+}
+
+.orbit-ring::after {
+  content: "";
+  position: absolute;
+  inset: 72px;
+  border-radius: 50%;
+  border: 1px solid rgba(94, 242, 198, 0.22);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.core-shield {
+  position: relative;
+  z-index: 2;
+  width: 120px;
+  height: 120px;
+  border-radius: 32px;
+  background: linear-gradient(145deg, var(--mint), #228ca3);
+  display: grid;
+  place-items: center;
+  color: #041923;
+  font-size: 46px;
+  font-weight: 900;
+  box-shadow: 0 18px 45px rgba(94, 242, 198, 0.35);
+}
+
+.float-chip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 14px;
+  background: rgba(11, 22, 38, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(94, 242, 198, 0.28);
+  color: #eaf4ff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.float-chip span.ico { color: var(--mint); font-size: 1rem; }
+.fc-1 { top: 22px; left: -6px; }
+.fc-2 { bottom: 38px; left: -10px; }
+.fc-3 { top: 64px; right: -12px; }
+.fc-4 { bottom: 16px; right: 10px; }
+
+/* Sections */
+main { padding-bottom: 84px; }
+
+section.panel {
+  margin: 30px 0;
+  padding: 36px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: border-color 0.3s ease;
+}
+
+section.panel:hover {
+  border-color: rgba(94, 242, 198, 0.3);
+}
+
+.sec-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.sec-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(94, 242, 198, 0.18), rgba(88, 166, 255, 0.15));
+  border: 1px solid rgba(94, 242, 198, 0.32);
+  color: var(--mint);
+  font-weight: 800;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0;
+  color: #ffffff;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: #f0f7ff;
+}
+
+p {
+  margin: 10px 0;
+  color: #c2d2e4;
+}
+
+/* Callout Boxes */
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  margin: 22px 0 8px;
+  background: var(--mint-dim);
+  border: 1px solid rgba(94, 242, 198, 0.25);
+  border-left: 4px solid var(--mint);
+  color: #e6f7f2;
+}
+
+.callout.amber {
+  background: var(--amber-dim);
+  border-color: rgba(247, 201, 107, 0.25);
+  border-left-color: var(--amber);
+  color: #fdf3dc;
+}
+
+.callout.rose {
+  background: var(--rose-dim);
+  border-color: rgba(255, 123, 147, 0.25);
+  border-left-color: var(--rose);
+  color: #ffe8ed;
+}
+
+.callout-icon {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.stat-card {
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  background: rgba(16, 31, 52, 0.75);
+  border: 1px solid rgba(88, 166, 255, 0.2);
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--mint);
+  margin-bottom: 4px;
+}
+
+.stat-card span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Cards Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.info-card {
+  position: relative;
+  padding: 24px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(20, 38, 63, 0.85), rgba(11, 22, 39, 0.9));
+  border: 1px solid rgba(82, 130, 179, 0.24);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-glow);
+}
+
+.card-tag {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  background: var(--blue-dim);
+  color: var(--blue);
+  border: 1px solid rgba(88, 166, 255, 0.3);
+}
+
+.card-tag.mint {
+  background: var(--mint-dim);
+  color: var(--mint);
+  border-color: rgba(94, 242, 198, 0.3);
+}
+
+.card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  margin-bottom: 14px;
+  background: rgba(94, 242, 198, 0.12);
+  color: var(--mint);
+  border: 1px solid rgba(94, 242, 198, 0.22);
+}
+
+.info-card ul {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  color: #bfd0e4;
+  font-size: 0.93rem;
+}
+
+.info-card li { margin-bottom: 6px; }
+
+.proof-line {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(94, 242, 198, 0.25);
+  color: var(--mint);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* Workflow Steps */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 24px 0;
+}
+
+.step-box {
+  position: relative;
+  padding: 20px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(15, 29, 49, 0.85);
+  border: 1px solid rgba(88, 166, 255, 0.22);
+}
+
+.step-box:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mint);
+  font-weight: 900;
+  font-size: 1.15rem;
+  z-index: 2;
+}
+
+.step-label {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--mint);
+  margin-bottom: 6px;
+}
+
+.step-box strong {
+  display: block;
+  font-size: 1.05rem;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.step-box p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Feature & Limit Lists */
+.two-col-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(15, 28, 48, 0.75);
+  border: 1px solid rgba(82, 130, 179, 0.2);
+  color: #dce8f5;
+  font-size: 0.95rem;
+}
+
+.ico-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--mint-dim);
+  color: var(--mint);
+  font-weight: 900;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ico-warn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--rose-dim);
+  color: var(--rose);
+  font-weight: 900;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Comparison Table */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  margin-top: 20px;
+  background: rgba(10, 20, 35, 0.7);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+th, td {
+  text-align: left;
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(82, 130, 179, 0.18);
+  vertical-align: top;
+}
+
+th {
+  background: rgba(22, 42, 68, 0.9);
+  color: var(--mint);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+td {
+  color: #c8d7e8;
+  font-size: 0.94rem;
+}
+
+tr:hover td {
+  background: rgba(94, 242, 198, 0.03);
+}
+
+tr:last-child td { border-bottom: 0; }
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; text-align: center; }
+  .lead { margin: 0 auto; }
+  .hero-actions { justify-content: center; }
+  .nav-links { display: none; }
+  .steps-grid { grid-template-columns: repeat(2, 1fr); }
+  .step-box:nth-child(2)::after { display: none; }
+  .two-col-list { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 540px) {
+  .wrap { width: min(100% - 24px, 1160px); }
+  section.panel { padding: 24px 18px; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .step-box::after { display: none !important; }
+  .radar-box { min-height: 290px; }
+  .float-chip { font-size: 0.76rem; padding: 7px 10px; }
+}
+
+@media print {
+  body { background: #ffffff; color: #111111; }
+  .bg-grid, .topbar, .hero-actions, .radar-box { display: none; }
+  section.panel, .info-card, .stat-card, .step-box, .list-item {
+    background: #ffffff;
+    border-color: #cccccc;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  h1, h2, h3, strong { color: #111111 !important; }
+  .gradient-text { background: none; color: #111111; }
+  p, td, li, span { color: #222222 !important; }
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AS</div>
+      <div>Shield <span style="color:var(--muted);font-weight:600;font-size:0.9rem;">| AgentSec</span></div>
+    </div>
+    <nav class="nav-links">
+      <a href="#concept">Concept</a>
+      <a href="#pillars">Pillars</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#comparison">Comparison</a>
+      <a href="#limits">Boundaries</a>
+    </nav>
+    <span class="badge-pill">Technical Brief · Demo</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow"><span class="pulse-dot"></span> Local Security for AI Environments</div>
+        <h1>Before You Trust a File…<br><span class="gradient-text">Watch What It Does.</span></h1>
+        <p class="lead">A <span class="mono">Desktop</span> application that inspects files and projects before use, then monitors process and file activity during execution. The goal is not absolute protection claims, but clearer visibility into what enters your workspace and what happens inside it.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#concept">Explore the Concept ↓</a>
+          <a class="btn" href="#comparison">View Comparison</a>
+        </div>
+      </div>
+
+      <div class="radar-box" aria-label="Visual diagram of system monitoring">
+        <div class="orbit-ring">
+          <div class="core-shield">AS</div>
+        </div>
+        <div class="float-chip fc-1"><span class="ico">◈</span> Pre-Use File Scan</div>
+        <div class="float-chip fc-2"><span class="ico">◉</span> Process Monitoring</div>
+        <div class="float-chip fc-3"><span class="ico">⌁</span> Indicator Analysis</div>
+        <div class="float-chip fc-4"><span class="ico">✓</span> Evidence-Backed Alerts</div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- 01 -->
+    <section class="panel" id="concept">
+      <div class="sec-header"><div class="sec-num">01</div><h2>The Idea in One Sentence</h2></div>
+      <p style="font-size:1.08rem;color:#eaf3fc;">A local cybersecurity platform combining <strong style="color:var(--mint);">pre-use inspection</strong> and <strong style="color:var(--blue);">runtime monitoring</strong>, with a supporting module for checking AI model files.</p>
+      <div class="callout">
+        <span class="callout-icon">💡</span>
+        <div><strong>Core Idea:</strong> Do not stop at scanning a file before running it; also monitor events occurring on the machine while it is used, and record why the system flagged an event as noteworthy.</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><strong>100% Local Analysis</strong><span>Processing and reports stay on the user's machine</span></div>
+        <div class="stat-card"><strong>Before + During Runtime</strong><span>Pre-execution scan and behavioral monitoring</span></div>
+        <div class="stat-card"><strong>Explainable Findings</strong><span>Every alert cites the indicator, rule, and reason</span></div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="panel">
+      <div class="sec-header"><div class="sec-num">02</div><h2>Why Do We Need This Type of Tool?</h2></div>
+      <p>Users frequently download repositories, extensions, scripts, or project files and bring them into their workspace. Checking a filename or extension alone is not enough, and scanning before execution does not explain everything that happens afterward.</p>
+      <div class="cards-grid">
+        <article class="info-card">
+          <div class="card-icon">⌕</div>
+          <h3>A File That Looks Normal</h3>
+          <p>It may contain unexpected indicators or have a real file type that differs from its visible extension.</p>
+        </article>
+        <article class="info-card">
+          <div class="card-icon">⌘</div>
+          <h3>A Project Needing Review</h3>
+          <p>It may include scripts, configurations, or instructions worth inspecting before entering the workspace.</p>
+        </article>
+        <article class="info-card">
+          <div class="card-icon">◉</div>
+          <h3>Activity After Execution</h3>
+          <p>Child processes or file modifications may appear that the user did not expect in a given run scenario.</p>
+        </article>
+      </div>
+      <div class="callout amber">
+        <span class="callout-icon">⚠️</span>
+        <div><strong>Key Rule:</strong> A suspicious indicator is not a final verdict that a file is malicious, and running <span class="mono">CMD</span> or <span class="mono">PowerShell</span> is not proof of an attack on its own. Context and evidence come first.</div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="panel" id="pillars">
+      <div class="sec-header"><div class="sec-num">03</div><h2>Three Pillars… and Clear Priorities</h2></div>
+      <div class="cards-grid">
+        <article class="info-card">
+          <span class="card-tag mint">Priority One</span>
+          <div class="card-icon">▤</div>
+          <h3>File &amp; Project Scanning</h3>
+          <p>Primary pillar one: inspects files before use and checks for suspicious indicators across supported file types and content.</p>
+          <ul>
+            <li>Inventory files and basic attributes.</li>
+            <li>Compute <span class="mono">SHA-256</span> hashes.</li>
+            <li>Highlight hidden or unexpected files.</li>
+            <li>Inspect supported text, scripts, and configs.</li>
+            <li>Detect suspicious indicators or instructions via clear rules.</li>
+            <li>Output a report stating the file, reason, and severity.</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
+          <span class="card-tag mint">Priority Two</span>
+          <div class="card-icon">◉</div>
+          <h3>System Activity Monitoring</h3>
+          <p>Primary pillar two: observes processes and file changes in a test environment during execution.</p>
+          <ul>
+            <li>Detect new process creation.</li>
+            <li>Track parent-to-child process relationships.</li>
+            <li>Monitor designated test directories.</li>
+            <li>Log events accurately over time.</li>
+            <li>Compare activity against defined behavioral rules.</li>
+            <li>Provide explainable alerts and limited, tested blocking.</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
+          <span class="card-tag">Supporting Pillar</span>
+          <div class="card-icon">◇</div>
+          <h3>AI Model File Inspection</h3>
+          <p>A scoped module to inspect selected model file formats and check for known indicators.</p>
+          <ul>
+            <li>Clearly define supported file formats.</li>
+            <li>Inspect structure, hash, and indicators.</li>
+            <li>Display a reviewable outcome.</li>
+            <li>Avoid claiming file checks prove runtime model safety.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="panel" id="workflow">
+      <div class="sec-header"><div class="sec-num">04</div><h2>How Does the Tool Work?</h2></div>
+      <p>The user follows a clear, logical workflow from selecting a project to reviewing results and monitoring an execution scenario.</p>
+      <div class="steps-grid">
+        <div class="step-box"><span class="step-label">STEP 01</span><strong>Select Files</strong><p>Choose a local folder or project to scan.</p></div>
+        <div class="step-box"><span class="step-label">STEP 02</span><strong>Pre-Scan</strong><p>Analyze types, hashes, and indicators.</p></div>
+        <div class="step-box"><span class="step-label">STEP 03</span><strong>Monitor Run</strong><p>Observe processes and targeted events.</p></div>
+        <div class="step-box"><span class="step-label">STEP 04</span><strong>Alert &amp; Report</strong><p>Explain findings and save results locally.</p></div>
+      </div>
+      <div class="callout">
+        <span class="callout-icon">🔍</span>
+        <div><strong>What We Aim to Show:</strong> The user does not just see the word "Danger"; they see the file or process name, the event observed, the rule that matched, and why the alert triggered.</div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="panel">
+      <div class="sec-header"><div class="sec-num">05</div><h2>What Makes It Worth Trying?</h2></div>
+      <p>It is unrealistic to ask users to abandon the security tools they rely on. Instead, the tool offers a specific reason to try it for a focused task.</p>
+      <div class="two-col-list">
+        <div class="list-item"><span class="ico-check">✓</span><span><strong>Unified Workflow:</strong> Pre-use scan and follow-up monitoring in one app.</span></div>
+        <div class="list-item"><span class="ico-check">✓</span><span><strong>Local Processing:</strong> Files and reports stay on the machine by demo design.</span></div>
+        <div class="list-item"><span class="ico-check">✓</span><span><strong>AI Project Focus:</strong> Attention to scripts, configs, and instructions inside projects.</span></div>
+        <div class="list-item"><span class="ico-check">✓</span><span><strong>Clear Alerts:</strong> Explains the indicator and file or process instead of vague output.</span></div>
+        <div class="list-item"><span class="ico-check">✓</span><span><strong>Reviewable Log:</strong> Keeps event sequences and reports stored locally.</span></div>
+        <div class="list-item"><span class="ico-check">✓</span><span><strong>Extensible Scope:</strong> Defined rules that can expand after testing.</span></div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="panel" id="comparison">
+      <div class="sec-header"><div class="sec-num">06</div><h2>A Fair Comparison with Known Solutions</h2></div>
+      <p>These tools are specialized and mature in their domains. This project does not claim to replace them; it tests a usage angle combining a local project scan with targeted runtime monitoring.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Known Solution</th>
+              <th>Primary Focus</th>
+              <th>Angle Tested by Our Project</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Microsoft Defender for Endpoint</strong></td>
+              <td>Enterprise endpoint protection, threat detection, and process monitoring within a full security suite.</td>
+              <td>A smaller local demo focused on a specific project or folder, showing scan-to-monitoring flow.</td>
+            </tr>
+            <tr>
+              <td><strong>GitHub Code Security / CodeQL</strong></td>
+              <td>Security analysis for code, repositories, and development workflows depending on configuration and plan.</td>
+              <td>Local inspection of supported project files and content, linked with runtime event observation.</td>
+            </tr>
+            <tr>
+              <td><strong>ModelScan</strong></td>
+              <td>Scanning specific machine learning model formats for unsafe loading or serialization risks.</td>
+              <td>Including limited model checks as a secondary part of a broader application.</td>
+            </tr>
+            <tr>
+              <td><strong>YARA</strong></td>
+              <td>Pattern and indicator matching inside files or memory using specialist-defined rules.</td>
+              <td>Using targeted rules inside an interface that presents evidence and findings in one report.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout amber">
+        <span class="callout-icon">✨</span>
+        <div><strong>Where Can the Tool Stand Out?</strong> In connecting pre-use scanning and activity monitoring into a single, understandable local experience. That is a difference in workflow and scope—not proof of overall superiority over these products.</div>
+      </div>
+      <p style="font-size:0.86rem;color:var(--muted);">This comparison is descriptive at a general domain level, not a direct benchmark or review of every commercial release and feature.</p>
+    </section>
+
+    <!-- 07 -->
+    <section class="panel">
+      <div class="sec-header"><div class="sec-num">07</div><h2>Why Might Someone Switch or Try It for a Task?</h2></div>
+      <p>Because they have a concrete use case: inspecting a local project before bringing it into their workspace, then watching what happens in a test environment when it runs—without sending project files to an external service.</p>
+      <div class="cards-grid">
+        <article class="info-card">
+          <h3>Instead of Juggling Tools</h3>
+          <p>They try a single path starting with project inspection and ending with a runtime event report.</p>
+        </article>
+        <article class="info-card">
+          <h3>Instead of Vague Alerts</h3>
+          <p>They see the indicator or process and the reason behind the alert so they can review it with confidence.</p>
+        </article>
+        <article class="info-card">
+          <h3>Instead of Uploading Files</h3>
+          <p>They use local analysis, with the ability to verify there are no unintended outbound connections.</p>
+        </article>
+      </div>
+      <p style="font-size:0.9rem;color:var(--muted);">These are plausible reasons for a specific user group to try the tool. We cannot claim users will leave existing products without real usability tests and comparisons.</p>
+    </section>
+
+    <!-- 08 -->
+    <section class="panel" id="limits">
+      <div class="sec-header"><div class="sec-num">08</div><h2>Technical Boundaries — What We Won't Claim</h2></div>
+      <div class="two-col-list">
+        <div class="list-item"><span class="ico-warn">!</span><span>Does not inspect internet traffic, browsers, or cloud services from the inside.</span></div>
+        <div class="list-item"><span class="ico-warn">!</span><span>Cannot read source code or weights of cloud models we do not have access to.</span></div>
+        <div class="list-item"><span class="ico-warn">!</span><span>Does not guarantee catching every malicious file or every vulnerability.</span></div>
+        <div class="list-item"><span class="ico-warn">!</span><span>Does not attribute every Windows process to AI without evidence or reliable integration.</span></div>
+        <div class="list-item"><span class="ico-warn">!</span><span>Does not treat <span class="mono">CMD</span> or <span class="mono">PowerShell</span> as inherently malicious on their own.</span></div>
+        <div class="list-item"><span class="ico-warn">!</span><span>Does not prove a machine is risk-free just because no alert appeared.</span></div>
+      </div>
+      <div class="callout rose">
+        <span class="callout-icon">🚫</span>
+        <div><strong>We Avoid Claims Like:</strong> "Protects against all AI attacks," "Detects any malware," or "First tool of its kind worldwide." Those are claims the demo cannot substantiate.</div>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section class="panel">
+      <div class="sec-header"><div class="sec-num">09</div><h2>What Will We Prove in the Demo?</h2></div>
+      <p>The goal is to demonstrate safe, repeatable test cases clearly in front of the review panel.</p>
+      <div class="cards-grid">
+        <article class="info-card">
+          <span class="card-tag mint">TEST 01</span>
+          <h3>Sample Project Scan</h3>
+          <p>Inventory files, compute hashes, and detect specific indicators inside supported files.</p>
+          <div class="proof-line">✓ Proof of success: A report identifying the file, rule, and reason.</div>
+        </article>
+        <article class="info-card">
+          <span class="card-tag mint">TEST 02</span>
+          <h3>Sample Instruction or Script</h3>
+          <p>Highlight the location of a suspicious indicator inside a safe test file without assuming all similar text is malicious.</p>
+          <div class="proof-line">✓ Proof of success: Pinpointing the location and explaining why it needs review.</div>
+        </article>
+        <article class="info-card">
+          <span class="card-tag mint">TEST 03</span>
+          <h3>Test Process Monitoring</h3>
+          <p>Observe a test process that spawns a child process or modifies a file inside a watched folder.</p>
+          <div class="proof-line">✓ Proof of success: A timeline log showing process relationships and the event.</div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">Shield | AgentSec — Technical Concept for Local AI Environment Security</div>
+</footer>
+</body>
+</html>
